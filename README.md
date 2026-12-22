@@ -1,12 +1,12 @@
-<a href="https://mikeshiryu.github.io/leadflow-showcase/demo/"><img src="./assets/readme/capa.png" width="100%" alt="LeadFlow. Cada contato novo já chega com vendedor"></a>
+<a href="https://mikeshiryu.github.io/leadflow-showcase/demo/"><img src="./assets/readme/capa.png" width="100%" alt="LeadFlow. O cliente chama e já tem vendedor para atender"></a>
 
 # LeadFlow
 
-Entrou mensagem no WhatsApp, o LeadFlow escolhe quem atende, respeita o limite de cada vendedor e mostra ao vivo quem está esperando resposta.
+Chegou mensagem no WhatsApp, o LeadFlow escolhe o vendedor da vez e passa a conversa para ele. O líder acompanha tudo na hora, inclusive quem ainda está esperando resposta.
 
-**[Abrir a demonstração](https://mikeshiryu.github.io/leadflow-showcase/demo/)** | [A história no site](https://mikeshiryu.github.io/projetos/leadflow/)
+**[Abrir a demonstração](https://mikeshiryu.github.io/leadflow-showcase/demo/)** | [Ler sobre ele no site](https://mikeshiryu.github.io/projetos/leadflow/)
 
-Sistema do chatPro, onde trabalho. O código é da empresa e fica fechado. A demonstração usa dados fictícios.
+Fiz este sistema no chatPro, onde eu trabalho. O código é da empresa e fica fechado, então aqui você encontra a demonstração, com dados inventados.
 
 <a href="https://mikeshiryu.github.io/leadflow-showcase/demo/"><img src="./assets/readme/demo.gif" width="100%" alt="Demonstração em movimento: LeadFlow, com dados fictícios"></a>
 
@@ -19,19 +19,21 @@ Sistema do chatPro, onde trabalho. O código é da empresa e fica fechado. A dem
   </picture>
 </p>
 
-## Decisões técnicas
+## As escolhas que eu fiz
 
-| Escolhi | Em vez de | Porque |
-|---|---|---|
-| Trava do PostgreSQL por número de WhatsApp | Travar a linha do vendedor | A ordem fica exata, e números diferentes seguem em paralelo |
-| Chamar a plataforma fora da transação | Esperar a resposta com a trava na mão | O banco não espera a rede. Se a chamada falha, a reserva volta |
-| Descartar aviso repetido por identificador | Limpar a contagem depois | O número já nasce certo |
-| Mandar para o menos ocupado quando todos estão no limite | Deixar o contato na fila | Contato sem dono custa mais que vendedor ocupado |
-| WebSocket no painel | Recarregar de tempos em tempos | O líder vê a espera na hora em que ela acontece |
+A trava fica no PostgreSQL, uma para cada número de WhatsApp. Com isso a ordem da fila não se perde, e um número não precisa esperar o outro.
 
-## Um pedaço por dentro
+Na hora de transferir a conversa, a trava já foi solta. A plataforma pode demorar para responder, e não faz sentido deixar o banco parado por causa disso. Se a transferência falhar, a vez do vendedor é devolvida.
 
-A plataforma pode avisar da mesma mensagem mais de uma vez. O porteiro guarda cada identificador por um minuto e ignora o que já viu.
+Aviso repetido eu descarto logo na entrada, porque dá bem menos trabalho do que consertar a contagem depois.
+
+Teve uma escolha que é mais de vendas do que de código. Quando todo mundo está no limite, o contato vai para o menos ocupado, porque acho pior deixar o cliente sem ninguém.
+
+E o painel usa WebSocket. Quem lidera um time comercial não quer ficar atualizando a página para descobrir quem está esperando.
+
+## Um pedaço do código
+
+A plataforma às vezes avisa da mesma mensagem mais de uma vez. Esta função lembra de cada aviso por um minuto e ignora se ele aparecer de novo.
 
 ```ts
 const vistos = new Map<string, number>();
@@ -48,9 +50,9 @@ export function repetido(id: string, agora = Date.now()): boolean {
 }
 ```
 
-Exemplo escrito para este README. O código do sistema é fechado.
+Escrevi este exemplo só para o README, já que o código do sistema é fechado.
 
-## Do que é feito
+## Com o que foi feito
 
 | Peça | Onde entra |
 |---|---|
@@ -64,13 +66,13 @@ Exemplo escrito para este README. O código do sistema é fechado.
 <summary><b>Ver as telas</b></summary>
 <br>
 
-| <img src="./assets/readme/tela-dashboard.png" width="100%" alt="Funil, ranking e metas atualizados ao vivo"> | <img src="./assets/readme/tela-leads.png" width="100%" alt="Cada contato com situação, responsável e tempo de resposta"> |
+| <img src="./assets/readme/tela-dashboard.png" width="100%" alt="Funil, ranking e metas, atualizando ao vivo"> | <img src="./assets/readme/tela-leads.png" width="100%" alt="Todos os contatos, com quem ficou e quanto tempo esperou"> |
 |---|---|
-| Funil, ranking e metas atualizados ao vivo | Cada contato com situação, responsável e tempo de resposta |
+| Funil, ranking e metas, atualizando ao vivo | Todos os contatos, com quem ficou e quanto tempo esperou |
 
-| <img src="./assets/readme/tela-departamentos.png" width="100%" alt="A regra de cada fila e quem recebe o próximo"> | <img src="./assets/readme/tela-nivel.png" width="100%" alt="Nível, sequência e conquistas de cada vendedor"> |
+| <img src="./assets/readme/tela-departamentos.png" width="100%" alt="A regra de cada fila e quem é o próximo"> | <img src="./assets/readme/tela-nivel.png" width="100%" alt="O nível e as conquistas de cada vendedor"> |
 |---|---|
-| A regra de cada fila e quem recebe o próximo | Nível, sequência e conquistas de cada vendedor |
+| A regra de cada fila e quem é o próximo | O nível e as conquistas de cada vendedor |
 
 </details>
 
